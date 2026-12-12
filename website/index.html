@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>American Rail | Investment Simulator</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root {
+    --navy: #14263d;
+    --navy-light: #203954;
+    --blue: #3978a8;
+    --gold: #d6a84f;
+    --ink: #202d3b;
+    --muted: #718096;
+    --line: #e3e8ee;
+    --paper: #f4f6f8;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--paper);
+}
+header {
+    height: 76px;
+    background: var(--navy);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 34px;
+}
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+.brand-mark { color: var(--gold); font-size: 27px; }
+.brand small {
+    display: block;
+    color: #aebdca;
+    font-size: 10px;
+    letter-spacing: .16em;
+    font-weight: 500;
+    margin-top: 3px;
+}
+.header-note {
+    color: #c4d0dc;
+    font-size: 12px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+main { padding: 30px 34px 50px; max-width: 1600px; margin: auto; }
+.intro { margin-bottom: 25px; }
+.eyebrow {
+    color: var(--blue);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .15em;
+    text-transform: uppercase;
+}
+h1 { font-size: 30px; margin: 8px 0; letter-spacing: -.7px; }
+.subtitle { color: var(--muted); font-size: 14px; margin: 0; }
+.workspace {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+.sidebar {
+    background: var(--navy);
+    color: white;
+    border-radius: 9px;
+    padding: 23px;
+}
+.sidebar h2 {
+    font-size: 15px;
+    margin: 0 0 23px;
+    font-weight: 650;
+}
+.control { margin-bottom: 25px; }
+.control label {
+    display: block;
+    font-size: 11px;
+    color: #b9c8d6;
+    text-transform: uppercase;
+    letter-spacing: .09em;
+    margin-bottom: 10px;
+}
+select {
+    width: 100%;
+    background: var(--navy-light);
+    color: white;
+    border: 1px solid #50647a;
+    border-radius: 5px;
+    padding: 11px;
+    font-size: 13px;
+}
+.strategy-description {
+    margin-top: 12px;
+    padding: 12px;
+    background: #203954;
+    border-left: 3px solid #d6a84f;
+    border-radius: 3px;
+    color: #d4dfeb;
+    font-size: 11px;
+    line-height: 1.6;
+}
+.budget-value {
+    font-size: 29px;
+    font-weight: 700;
+    margin: 4px 0 12px;
+    color: white;
+}
+input[type=range] { width: 100%; accent-color: var(--gold); }
+.range-labels {
+    display: flex;
+    justify-content: space-between;
+    color: #aebdca;
+    font-size: 11px;
+    margin-top: 7px;
+}
+.sidebar-note {
+    border-top: 1px solid #3a5068;
+    padding-top: 17px;
+    color: #aebdca;
+    font-size: 11px;
+    line-height: 1.6;
+}
+.content { min-width: 0; }
+.metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.metric {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 17px 18px;
+}
+.metric-label {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    font-weight: 650;
+}
+.metric-value {
+    font-size: 25px;
+    font-weight: 700;
+    margin-top: 9px;
+    letter-spacing: -.5px;
+}
+.map-panel, .table-panel {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 17px 20px;
+    border-bottom: 1px solid var(--line);
+}
+.panel-heading h2 { font-size: 14px; margin: 0; }
+.panel-heading span { color: var(--muted); font-size: 11px; }
+#map { height: 570px; width: 100%; background: #e8edf1; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th {
+    text-align: left;
+    color: var(--muted);
+    background: #f8fafb;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    padding: 12px 16px;
+}
+td { padding: 12px 16px; border-top: 1px solid #edf0f3; }
+tbody tr:hover { background: #f8fafb; }
+.number { font-variant-numeric: tabular-nums; }
+.status {
+    font-size: 11px;
+    color: var(--muted);
+}
+.footer {
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.6;
+    padding: 10px 2px;
+}
+.leaflet-container { font-family: inherit; }
+@media (max-width: 900px) {
+    main { padding: 22px 15px; }
+    .workspace { grid-template-columns: 1fr; }
+    .sidebar { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .sidebar h2, .sidebar-note { grid-column: 1 / -1; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    #map { height: 440px; }
+}
+@media (max-width: 520px) {
+    header { padding: 0 16px; }
+    .header-note { display: none; }
+    h1 { font-size: 24px; }
+    .sidebar { display: block; }
+    .metrics { gap: 8px; }
+    .metric { padding: 13px; }
+    .metric-value { font-size: 21px; }
+    #map { height: 360px; }
+}
+</style>
+</head>
+<body>
+<header>
+    <div class="brand">
+        <span class="brand-mark">▰</span>
+        <div>AMERICAN RAIL<small>PASSENGER RAIL INVESTMENT LAB</small></div>
+    </div>
+    <div class="header-note">United States · Scenario Explorer</div>
+</header>
+
+<main>
+    <section class="intro">
+        <div class="eyebrow">Interactive research project</div>
+        <h1>Where should America invest in passenger rail?</h1>
+        <p class="subtitle">Explore how different investment priorities shape a national passenger rail portfolio.</p>
+    </section>
+
+    <div class="workspace">
+        <aside class="sidebar">
+            <h2>Investment scenario</h2>
+            <div class="control">
+                <label for="strategy">Allocation strategy</label>
+                <select id="strategy">
+                    <option value="population_first">Population-first</option>
+                    <option value="ridership_first">Ridership-first</option>
+                    <option value="network_aware">Network-aware</option>
+                    <option value="connectivity_first">Connectivity-first</option>
+                </select>
+                <div class="strategy-description" id="strategyDescription"></div>
+            </div>
+            <div class="control">
+                <label for="budget">Total investment budget</label>
+                <div class="budget-value" id="budgetValue">$5.0B</div>
+                <input id="budget" type="range" min="1" max="20" step="0.5" value="5">
+                <div class="range-labels"><span>$1 billion</span><span>$20 billion</span></div>
+            </div>
+            <div class="sidebar-note">
+                Each scenario uses a precomputed portfolio from the research model. Change the controls to explore different investment outcomes.
+            </div>
+        </aside>
+
+        <section class="content">
+            <div class="metrics">
+                <div class="metric"><div class="metric-label">Selected corridors</div><div class="metric-value" id="corridors">—</div></div>
+                <div class="metric"><div class="metric-label">Metro areas connected</div><div class="metric-value" id="metros">—</div></div>
+                <div class="metric"><div class="metric-label">Estimated investment</div><div class="metric-value" id="investment">—</div></div>
+                <div class="metric"><div class="metric-label">Budget utilized</div><div class="metric-value" id="utilization">—</div></div>
+            </div>
+
+            <section class="map-panel">
+                <div class="panel-heading">
+                    <h2>National investment portfolio</h2>
+                    <span id="mapStatus">Loading scenario…</span>
+                </div>
+                <div id="map"></div>
+            </section>
+
+            <section class="table-panel">
+                <div class="panel-heading">
+                    <h2>Selected corridor investments</h2>
+                    <span id="tableCount"></span>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr>
+                            <th>Origin metro</th><th>Destination metro</th>
+                            <th>Cost ($B)</th><th>Ridership index</th><th>Distance (mi)</th>
+                        </tr></thead>
+                        <tbody id="corridorTable">
+                            <tr><td colspan="5">Loading scenario data…</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            <section class="table-panel" style="padding: 24px;">
+                <div class="eyebrow">Research methodology</div>
+                <h2 style="font-size:22px; margin:8px 0 12px;">About the Model</h2>
+                <p style="font-size:13px; line-height:1.8; color:#526174;">
+                    This simulator evaluates alternative ways to allocate passenger
+                    rail investment across 1,274 candidate metropolitan corridors
+                    in the United States. It combines metropolitan population data,
+                    rail infrastructure characteristics, modeled capital costs,
+                    and estimated travel-time and ridership potential.
+                </p>
+
+                <h3>Investment strategies</h3>
+                <p style="font-size:13px; line-height:1.8; color:#526174;">
+                    <strong>Population-first:</strong> Selects investments based on
+                    marginal metropolitan population gained relative to cost.
+                </p>
+                <p style="font-size:13px; line-height:1.8; color:#526174;">
+                    <strong>Ridership-first:</strong> Prioritizes corridors with
+                    higher modeled ridership potential relative to investment.
+                </p>
+                <p style="font-size:13px; line-height:1.8; color:#526174;">
+                    <strong>Network-aware:</strong> Considers the value of connecting
+                    metropolitan areas and strengthening the network formed by
+                    selected projects.
+                </p>
+                <p style="font-size:13px; line-height:1.8; color:#526174;">
+                    <strong>Connectivity-first:</strong> Places greater emphasis on
+                    extending network reach and creating additional connections
+                    between metropolitan areas.
+                </p>
+
+                <h3>Cost estimation</h3>
+                <p style="font-size:13px; line-height:1.8; color:#526174;">
+                    Each candidate project has low, middle, and high modeled cost
+                    estimates. The cost framework accounts for infrastructure,
+                    station requirements, rolling stock, and maintenance facilities.
+                    These estimates are intended for comparative screening rather
+                    than engineering or construction budgeting.
+                </p>
+
+                <h3>Population and ridership</h3>
+                <p style="font-size:13px; line-height:1.8; color:#526174;">
+                    Metropolitan population represents the populations associated
+                    with corridor endpoints. It does not represent the number of
+                    people who would use a service. The ridership potential index
+                    is a comparative model indicator informed by market size and
+                    travel-time assumptions. It is not a forecast of passenger trips.
+                </p>
+
+                <h3>Network and geographic assumptions</h3>
+                <p style="font-size:13px; line-height:1.8; color:#526174;">
+                    Network strategies evaluate relationships between selected
+                    metropolitan endpoints. Shared endpoints do not necessarily
+                    establish continuous physical passenger rail connectivity.
+                    Current map lines are conceptual straight-line connections,
+                    not proposed track alignments. Future routing analysis will
+                    incorporate geographic constraints and existing rail infrastructure.
+                </p>
+
+                <h3>Important limitations</h3>
+                <ul style="font-size:13px; line-height:1.8; color:#526174;">
+                    <li>Corridor costs are modeled assumptions, not engineering estimates.</li>
+                    <li>Ridership potential is a proxy, not an actual passenger forecast.</li>
+                    <li>Metropolitan populations are not equivalent to riders or passengers served.</li>
+                    <li>Investment strategies use heuristic selection methods and are not guaranteed to find a globally optimal portfolio.</li>
+                    <li>Conceptual corridor geometries do not represent surveyed or engineered routes.</li>
+                </ul>
+                <p style="font-size:11px; color:#718096; margin-top:20px;">
+                    This is an exploratory research model designed to compare
+                    investment priorities and generate hypotheses for further analysis.
+                </p>
+            </section>
+        </section>
+    </div>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map('map', { scrollWheelZoom: true }).setView([39.5, -98.35], 4);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors',
+    subdomains: 'abcd',
+    maxZoom: 19
+}).addTo(map);
+
+let corridorLayer = null;
+const strategySelect = document.getElementById('strategy');
+const budgetSlider = document.getElementById('budget');
+
+function formatBudget(value) {
+    return '$' + Number(value).toFixed(1) + 'B';
+}
+
+const strategyDescriptions = {
+    population_first: "Prioritizes corridors that connect large metropolitan populations relative to their investment cost.",
+    ridership_first: "Prioritizes corridors with the highest modeled ridership potential relative to investment cost.",
+    network_aware: "Favors investments that connect metropolitan areas while strengthening the broader passenger rail network.",
+    connectivity_first: "Places greater emphasis on expanding network reach and creating additional connections between metropolitan areas."
+};
+
+
+let corridorLookup = null;
+
+function corridorKey(a, b) {
+    return [a, b].sort().join("|||");
+}
+
+async function loadCorridorLookup() {
+    if (corridorLookup) return corridorLookup;
+
+    const response = await fetch("data_shared/corridors.geojson");
+    if (!response.ok) throw new Error("Could not load shared corridor geometries");
+
+    const geojson = await response.json();
+    corridorLookup = {};
+
+    geojson.features.forEach(feature => {
+        const p = feature.properties;
+        corridorLookup[corridorKey(p.metro_a, p.metro_b)] = feature;
+    });
+
+    return corridorLookup;
+}
+
+async function loadScenario() {
+    document.getElementById('strategyDescription').textContent =
+        strategyDescriptions[strategySelect.value];
+
+    const strategy = strategySelect.value;
+    const budget = Number(budgetSlider.value).toFixed(1);
+
+    document.getElementById('budgetValue').textContent = formatBudget(budget);
+    document.getElementById('mapStatus').textContent = 'Loading scenario…';
+
+    const filename = `data_light/${strategy}_${budget}b.json`;
+
+    try {
+        const [response, lookup] = await Promise.all([
+            fetch(filename),
+            loadCorridorLookup()
+        ]);
+
+        if (!response.ok) throw new Error(`Could not load ${filename}`);
+
+        const records = await response.json();
+
+        const features = records.map(record => {
+            const route = lookup[corridorKey(record.metro_a, record.metro_b)];
+
+            if (!route) {
+                console.warn("Missing corridor geometry:", record.metro_a, record.metro_b);
+                return null;
+            }
+
+            return {
+                type: "Feature",
+                geometry: route.geometry,
+                properties: { ...record, ...route.properties }
+            };
+        }).filter(Boolean);
+
+        const geojson = {
+            type: "FeatureCollection",
+            features: features
+        };
+
+        const properties = features.map(f => f.properties);
+
+        const totalCost = properties.reduce(
+            (sum, p) => sum + Number(p.total_cost_mid_b || 0), 0
+        );
+
+        const ridership = properties.reduce(
+            (sum, p) => sum + Number(p.ridership_potential_index || 0), 0
+        );
+
+        const metroSet = new Set();
+
+        properties.forEach(p => {
+            if (p.metro_a) metroSet.add(p.metro_a);
+            if (p.metro_b) metroSet.add(p.metro_b);
+        });
+
+        document.getElementById('corridors').textContent = features.length.toLocaleString();
+        document.getElementById('metros').textContent = metroSet.size.toLocaleString();
+        document.getElementById('investment').textContent = formatBudget(totalCost);
+        document.getElementById('utilization').textContent =
+            (totalCost / Number(budget) * 100).toFixed(1) + '%';
+
+        document.getElementById('mapStatus').textContent =
+            `${features.length} corridors displayed`;
+
+        document.getElementById('tableCount').textContent =
+            `${features.length} projects`;
+
+        if (corridorLayer) map.removeLayer(corridorLayer);
+
+        corridorLayer = L.geoJSON(geojson, {
+            style: {
+                color: '#3978a8',
+                weight: 2.5,
+                opacity: 0.78
+            },
+
+            onEachFeature: (feature, layer) => {
+                const p = feature.properties;
+
+                const passengerShare =
+                    Number(p.passenger_mileage_share || 0) * 100;
+
+                const amtrakShare =
+                    Number(p.amtrak_mileage_share || 0) * 100;
+
+                layer.bindPopup(
+                    `<strong>${p.metro_a || 'Origin'} → ${p.metro_b || 'Destination'}</strong><br>` +
+                    `Estimated cost: $${Number(p.total_cost_mid_b || 0).toFixed(2)}B<br>` +
+                    `Ridership index: ${Number(p.ridership_potential_index || 0).toFixed(2)}<br>` +
+                    `Straight-line distance: ${Number(p.straight_line_miles || 0).toFixed(0)} miles<br>` +
+                    `<hr>` +
+                    `<strong>Rail infrastructure</strong><br>` +
+                    `Classification: ${p.route_class || 'Unknown'}<br>` +
+                    `Mapped rail distance: ${Number(p.rail_miles || 0).toFixed(0)} miles<br>` +
+                    `Passenger-designated mileage: ${passengerShare.toFixed(1)}%<br>` +
+                    `Amtrak-designated mileage: ${amtrakShare.toFixed(1)}%`
+                );
+            }
+        }).addTo(map);
+
+        const bounds = corridorLayer.getBounds();
+
+        if (bounds.isValid()) {
+            map.fitBounds(bounds, { padding: [25, 25], maxZoom: 6 });
+        }
+
+        const sorted = [...properties].sort(
+            (a, b) => Number(b.total_cost_mid_b || 0) -
+                      Number(a.total_cost_mid_b || 0)
+        );
+
+        const tbody = document.getElementById('corridorTable');
+        tbody.innerHTML = '';
+
+        sorted.forEach(p => {
+            const row = document.createElement('tr');
+
+            const values = [
+                p.metro_a || '—',
+                p.metro_b || '—',
+                Number(p.total_cost_mid_b || 0).toFixed(2),
+                Number(p.ridership_potential_index || 0).toFixed(2),
+                Number(p.straight_line_miles || 0).toFixed(0)
+            ];
+
+            values.forEach((value, index) => {
+                const cell = document.createElement('td');
+                cell.textContent = value;
+
+                if (index >= 2) cell.className = 'number';
+
+                row.appendChild(cell);
+            });
+
+            tbody.appendChild(row);
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        document.getElementById('mapStatus').textContent =
+            'Unable to load scenario';
+
+        document.getElementById('corridorTable').innerHTML =
+            '<tr><td colspan="5">Scenario data could not be loaded. Check the data folder and file names.</td></tr>';
+    }
+}
+
+
+strategySelect.addEventListener('change', loadScenario);
+budgetSlider.addEventListener('input', loadScenario);
+loadScenario();
+</script>
+</body>
+</html>
