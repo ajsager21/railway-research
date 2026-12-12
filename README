@@ -1,0 +1,134 @@
+# U.S. Passenger Rail Investment Simulator
+
+**An interactive geospatial model exploring where and how the United States could invest in passenger rail.**
+
+[**Launch the Interactive Simulator**](https://ajsager21.github.io/railway-research/)
+
+## Overview
+
+How should the United States prioritize investment in passenger rail infrastructure?
+
+This project explores that question through a geospatial investment model that evaluates potential rail corridors across metropolitan areas in the contiguous United States. Users can adjust an investment budget, compare alternative allocation strategies, and explore the infrastructure characteristics of selected corridors.
+
+Rather than prescribing a single national rail plan, the simulator illustrates how different investment priorities can produce substantially different network outcomes.
+
+## Interactive Simulator
+
+The dashboard allows users to:
+
+- Adjust investment budgets from $1 billion to $20 billion.
+- Compare four investment allocation strategies.
+- Explore selected corridors on an interactive U.S. map.
+- Examine estimated investment costs and modeled ridership potential.
+- Investigate mapped rail mileage and existing passenger-designated infrastructure.
+- Compare the geographic reach of alternative investment portfolios.
+
+The simulator includes 156 precomputed scenarios, covering 39 budget levels and four investment strategies.
+
+## Investment Strategies
+
+The model evaluates four approaches to allocating passenger rail investment:
+
+| Strategy | Objective |
+|---|---|
+| Population-first | Prioritize corridors connecting large metropolitan populations relative to investment cost. |
+| Ridership-first | Prioritize corridors with high modeled ridership potential relative to investment cost. |
+| Network-aware | Favor investments that connect metropolitan areas while strengthening the broader rail network. |
+| Connectivity-first | Place greater emphasis on expanding network reach and creating additional metropolitan connections. |
+
+Each strategy represents a different interpretation of how limited public investment might be allocated.
+
+## Methodology
+
+The project combines transportation infrastructure data, metropolitan population estimates, geospatial analysis, and network-based optimization.
+
+### Data and geographic analysis
+
+The underlying analysis incorporates:
+
+- Federal Railroad Administration rail network data.
+- Passenger rail and Amtrak station locations.
+- U.S. Census metropolitan population data.
+- Federal Railroad Administration rail project and infrastructure information.
+
+Geospatial processing is performed using GeoPandas and Shapely. Metropolitan areas are connected to nearby rail infrastructure through spatial proximity analysis.
+
+### Rail network routing
+
+A graph representation of the mapped U.S. rail network is constructed using NetworkX.
+
+Potential metropolitan connections are evaluated using shortest-path routing across mapped rail infrastructure. Where a connected rail path is available, the model uses its geographic alignment rather than relying exclusively on straight-line connections.
+
+Corridors are classified according to the proportion of mapped route mileage designated for passenger use:
+
+- Predominantly passenger-designated
+- Mixed passenger and other rail
+- Predominantly other rail
+- Conceptual connection
+
+These classifications describe infrastructure designation, not the availability of passenger service.
+
+### Investment allocation
+
+The investment model evaluates candidate corridors using estimated project costs and strategy-specific prioritization criteria.
+
+For each budget and strategy combination, the model selects a portfolio of projects within the available funding constraint.
+
+The resulting portfolios are exported as lightweight data files and displayed through a browser-based dashboard.
+
+## Technology Stack
+
+- **Python:** Core data processing and investment modeling.
+- **GeoPandas:** Geospatial data management and analysis.
+- **Shapely:** Geographic geometry processing.
+- **NetworkX:** Rail network graph construction and shortest-path routing.
+- **Pandas:** Data manipulation and analysis.
+- **Leaflet.js:** Interactive mapping.
+- **JavaScript, HTML, CSS:** Static dashboard development.
+- **GitHub Pages:** Public dashboard hosting.
+
+## Limitations and Assumptions
+
+This project is an exploratory investment-planning model, not an engineering feasibility study or official passenger rail forecast.
+
+Important limitations include:
+
+1. **Cost estimates:** Project costs are modeled estimates and should not be interpreted as engineering-grade construction budgets.
+2. **Ridership potential:** The ridership index is a relative prioritization measure, not a forecast of actual annual passengers.
+3. **Infrastructure availability:** Passenger-designated rail mileage does not establish that passenger service currently operates, or that track capacity, ownership rights, and operating agreements are available.
+4. **Rail routing:** Mapped rail connections do not establish that a corridor is operationally or economically feasible for passenger service.
+5. **Geographic coverage:** The current routing model focuses on the contiguous United States. Alaska, Hawaii, and Puerto Rico are outside the initial model scope.
+6. **Conceptual connections:** Some corridors represent potential connections where the mapped rail network does not provide a continuous route.
+
+The model is intended to support comparative analysis and exploration of investment priorities, rather than provide definitive project recommendations.
+
+## Project Structure
+
+```text
+railway-research/
+│
+├── app/                  # Original application
+├── data/                 # Processed project data
+├── docs/                 # Public interactive dashboard
+│   ├── index.html
+│   ├── data_light/
+│   └── data_shared/
+├── src/                  # Investment strategy functions
+├── requirements.txt
+└── README.md
+```
+
+## Future Development
+
+Potential extensions include:
+
+- More detailed construction and infrastructure cost modeling.
+- Improved passenger rail service and capacity data.
+- More sophisticated ridership forecasting.
+- Additional investment strategies and optimization methods.
+- Analysis of travel-time improvements and regional economic impacts.
+- More detailed comparisons of existing infrastructure upgrades versus new construction.
+
+---
+
+*An independent applied research project exploring the intersection of transportation planning, geospatial analytics, and quantitative investment modeling.*
