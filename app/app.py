@@ -133,47 +133,57 @@ st.divider()
 # --------------------------------------------------
 # 
 # --------------------------------------------------
-# INTERACTIVE MAP
-# --------------------------------------------------
-
-st.subheader("Selected Passenger Rail Investments")
-
 if not portfolio.empty:
 
-    fig = go.Figure()
+    lons = []
+    lats = []
+    hover_data = []
 
-    for _, row in portfolio.iterrows():
+    # Combine all corridors into one map trace
+    for row in portfolio.itertuples():
+
         coords = list(row.geometry.coords)
 
-        lons = [point[0] for point in coords]
-        lats = [point[1] for point in coords]
+        for lon, lat in coords:
+            lons.append(lon)
+            lats.append(lat)
 
-        fig.add_trace(
-            go.Scattermapbox(
-                lon=lons,
-                lat=lats,
-                mode="lines",
-                line=dict(width=2.5),
-                name=f"{row['metro_a']} – {row['metro_b']}",
-                hovertemplate=(
-                    f"<b>{row['metro_a']} – {row['metro_b']}</b><br>"
-                    f"Estimated Cost: ${row['total_cost_mid_b']:.2f}B<br>"
-                    f"Ridership Index: "
-                    f"{row['ridership_potential_index']:.2f}"
-                    "<extra></extra>"
-                )
+            hover_data.append([
+                row.metro_a,
+                row.metro_b,
+                row.total_cost_mid_b,
+                row.ridership_potential_index
+            ])
+
+        # Separate corridors so lines don't connect
+        lons.append(None)
+        lats.append(None)
+        hover_data.append(None)
+
+    fig = go.Figure(
+        go.Scattermap(
+            lon=lons,
+            lat=lats,
+            mode="lines",
+            line=dict(width=2.5),
+            customdata=hover_data,
+            hovertemplate=(
+                "<b>%{customdata[0]} – %{customdata[1]}</b><br>"
+                "Estimated Cost: $%{customdata[2]:.2f}B<br>"
+                "Ridership Index: %{customdata[3]:.2f}"
+                "<extra></extra>"
             )
         )
+    )
 
     fig.update_layout(
-        mapbox=dict(
+        map=dict(
             style="carto-positron",
             center=dict(lat=39.5, lon=-98.35),
             zoom=2.7
         ),
         height=650,
-        margin=dict(l=0, r=0, t=0, b=0),
-        showlegend=False
+        margin=dict(l=0, r=0, t=0, b=0)
     )
 
     st.plotly_chart(fig, use_container_width=True)
